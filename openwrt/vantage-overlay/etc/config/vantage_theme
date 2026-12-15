@@ -1,0 +1,8 @@
+
+config appearance 'appearance'
+	option theme 'light'
+	option chart 'log'
+	option path 'full'
+	option layout_wide_wired 'hero:0:4 sys:0:1 chart:1:2 talk:2:2 wg:1:2 clients:1:2'
+	option layout_wide 'hero:0:4 chart:0:2 radios:2:2 clients:0:3 sys:3:1 wg:0:3 ssids:0:3 talk:0:3'
+

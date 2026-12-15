@@ -1,0 +1,8 @@
+
+config vantage 'main'
+
+config client
+	option mac '90:de:80:95:e7:a0'
+	option name '12400'
+	option icon 'desktop'
+

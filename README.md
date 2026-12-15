@@ -6,7 +6,7 @@
 
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-25.12.6-orange?style=flat-square)](https://openwrt.org/)
 [![Linux](https://img.shields.io/badge/Linux-6.18.67-blue?style=flat-square)](https://github.com/dikeckaan/mu300-linux/releases/tag/v2026.12.13.1)
-[![Release](https://img.shields.io/badge/Release-v2026.12.15.1-informational?style=flat-square)](https://github.com/Quan-0505/f50-openwrt/releases/tag/v2026.12.15.1)
+[![Release](https://img.shields.io/badge/Release-v2026.12.15.2-informational?style=flat-square)](https://github.com/Quan-0505/f50-openwrt/releases/tag/v2026.12.15.2)
 [![Downloads](https://img.shields.io/github/downloads/Quan-0505/f50-openwrt/total?style=flat-square)](https://github.com/Quan-0505/f50-openwrt/releases)
 
 [固件下载](#downloads) · [离线升级](#upgrade) · [实机验证](#validation) · [配置与构建](#build) · [上游文档](README.upstream.md)
@@ -19,18 +19,19 @@
 
 - **OpenWrt 25.12.6 + Linux 6.18.67**：基于 [MU300 Linux v2026.12.13.1](https://github.com/dikeckaan/mu300-linux/releases/tag/v2026.12.13.1)，沿用上游已验签内核与 `mu300-update`，包含 uid 1001 属主修复、IPv6-only 蜂窝承载、充电开机基带恢复、F50 USB3 CC 方向、sipa-v3 DMA 与 fw4 flowtable 等上游更新。
 - **WireGuard**：内核已内建支持（`CONFIG_WIREGUARD=y`），镜像包含 `wireguard-tools` 与 `luci-proto-wireguard`，可配置公网 IPv6 多站点互联。
-- **daed 面板入口**：镜像包含基于 [DaedNext](https://github.com/ksong008/DaedNext) 的 ARM64 Rust daed 3.2.4、Web 面板与 Geo 数据。全新安装默认不启动；配置好后可在 SSH 运行 `/etc/init.d/daed enable` 和 `/etc/init.d/daed start`，再通过 LuCI 的「服务 → daed」打开面板。
+- **Vantage 主题与仪表盘（默认）**：内置 `luci-theme-vantage`、`luci-app-vantage`（含网络路径拓扑与实时仪表盘）及简体中文语言包，并保留 `Aurora` 与 `Bootstrap` 可随时切换。
+- **内嵌式 daed 面板**：镜像包含基于 [DaedNext](https://github.com/ksong008/DaedNext) 的 ARM64 Rust daed 3.2.4、Web 面板与 Geo 数据，LuCI「服务 → daed」页直接内嵌显示 `:2023` 面板（顶部保留刷新与新标签页打开按钮）。全新安装默认不启动；配置好后可在 SSH 运行 `/etc/init.d/daed enable` 和 `/etc/init.d/daed start`。
 - **Cloudflare DDNS**：预装 LuCI 动态 DNS、Cloudflare 支持和简体中文包。DDNS 默认关闭，启用前需填写自己的域名和凭据。
 
 <a id="downloads"></a>
 
 ## 固件下载
 
-当前版本：[v2026.12.15.1](https://github.com/Quan-0505/f50-openwrt/releases/tag/v2026.12.15.1) · **未签名预发布** · 适用中兴 F50（MU300 / UMS9620）。
+当前版本：[v2026.12.15.2](https://github.com/Quan-0505/f50-openwrt/releases/tag/v2026.12.15.2) · **未签名预发布** · 适用中兴 F50（MU300 / UMS9620）。
 
 将 Release 中的全部 5 个文件下载至同一目录即可直接交给 `mu300-update` 离线升级：
 
-- `mu300-openwrt-luci-rootfs.tar.gz`（OpenWrt 25.12.6 + LuCI + WireGuard + Cloudflare DDNS + daed 3.2.4）
+- `mu300-openwrt-luci-rootfs.tar.gz`（OpenWrt 25.12.6 + LuCI + Vantage 主题/仪表盘 + WireGuard + Cloudflare DDNS + 内嵌 daed 3.2.4）
 - `mu300-openwrt-luci-rootfs.manifest.gz`
 - `mu300-kernel-6.18.tar.gz`（上游已验签 Linux 6.18.67，内建 WireGuard 与 BTF/BPF JIT）
 - `mu300-update`
@@ -66,7 +67,7 @@
 
 ## 实机验证
 
-`v2026.12.15.1` 已在一台 F50 上从 `v2026.12.08.1` 修复 uid 1001 后完成离线无损升级。重启后内核为 `6.18.67`，镜像版本 `v2026.12.15.1`，系统目录 `uid 1001` 残留为 `0`；USB SSH、LuCI `daed` 菜单、`daed 3.2.4`、Cloudflare IPv6 DDNS 均正常拉起并保留全部既有配置；WireGuard 到多台对端站点均双向握手并实测 ping 互通。设备保留上一版本供 `mu300-update rollback` 回退。
+`v2026.12.15.2` 已在一台 F50 上从 `v2026.12.08.1` 修复 uid 1001 后完成离线无损升级。重启后内核为 `6.18.67`，镜像版本 `v2026.12.15.2`，系统目录 `uid 1001` 残留为 `0`；USB SSH、LuCI `daed` 菜单、`daed 3.2.4`、Cloudflare IPv6 DDNS 均正常拉起并保留全部既有配置；WireGuard 到多台对端站点均双向握手并实测 ping 互通。设备保留上一版本供 `mu300-update rollback` 回退。
 
 <a id="build"></a>
 
