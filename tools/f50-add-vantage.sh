@@ -15,10 +15,11 @@ chown -R 0:0 \
   "$root/usr/share/rpcd/acl.d/luci-theme-vantage.json" \
   "$root/etc/config/vantage_theme" 2>/dev/null || true
 
+# Verify Vantage static assets exist before switching default theme to prevent blank LuCI pages
+test -s "$root/www/luci-static/vantage/vantage.css"
+test -s "$root/usr/share/ucode/luci/template/themes/vantage/header.ut"
+
 # Register Vantage theme and set as default in /etc/config/luci
 chroot "$root" /sbin/uci set luci.themes.Vantage='/luci-static/vantage'
 chroot "$root" /sbin/uci set luci.main.mediaurlbase='/luci-static/vantage'
 chroot "$root" /sbin/uci commit luci
-
-test -s "$root/www/luci-static/vantage/vantage.css"
-test -s "$root/usr/share/ucode/luci/template/themes/vantage/header.ut"

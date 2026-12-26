@@ -171,6 +171,11 @@ python3 "$TOP/openwrt/nft-builtins/build.py" --apk "${MU300_APK_MKPKG:-}" \
 # shellcheck disable=SC2046
 docker run --rm --platform linux/arm64 \
   -v "$TOP/rootfs/overlay/opt/mu300":/in/opt-mu300:ro -v "$TOP/openwrt/overlay":/in/overlay:ro \
+  -v "$TOP/tools/f50-add-vantage.sh":/in/f50-add/tools/f50-add-vantage.sh:ro \
+  -v "$TOP/tools/f50-add-daed.sh":/in/f50-add/tools/f50-add-daed.sh:ro \
+  -v "$TOP/openwrt/vantage-overlay":/in/f50-add/openwrt/vantage-overlay:ro \
+  -v "$TOP/openwrt/f50-daed.init":/in/f50-add/openwrt/f50-daed.init:ro \
+  -v "$TOP/openwrt/f50-daed.LICENSE":/in/f50-add/openwrt/f50-daed.LICENSE:ro \
   -v "$NFTAPKS:/in/nft-builtins:ro" \
   -v "$FW4PATCH":/in/fw4-sipa-offload.patch:ro \
   -v "$FW4FTPATCH":/in/fw4-old-kernel-flowtable.patch:ro \
@@ -183,7 +188,8 @@ docker run --rm --platform linux/arm64 \
   $(opt firmware firmware) $(opt android-subset android-subset) $(opt android-gpu-subset android-gpu-subset) \
   $(opt tools/logdw/logdw logdw) $(opt tools/bt-init/mu300-bt-init bt-init) $(opt tools/keys/mu300-keys keys) $(opt tools/adbd/adbd adbd) $(opt tools/gpu/cltest cltest) \
   $(opt busybox busybox) $(opt upstream/out/modules mainline-modules) $(opt tools/carry/mu300-carry carry) -v "$TOP/openwrt":/out -v "$REGDB":/in/regdb:ro "$@" \
-  -e KREL=$KREL -e OUT="$(basename "$OUT")" -e MU300_VERSION="${MU300_VERSION:-dev}" -e MU300_SYSTEM="$SYSTEM" -e MU300_DOCKER="$DOCKER" mu300-$FLAVOUR-base:$VER /bin/sh -eu -c '
+  -e KREL=$KREL -e OUT="$(basename "$OUT")" -e MU300_VERSION="${MU300_VERSION:-dev}" -e MU300_SYSTEM="$SYSTEM" -e MU300_DOCKER="$DOCKER" \
+  -e MU300_VANTAGE="${MU300_VANTAGE:-1}" -e MU300_DAED="${MU300_DAED:-1}" mu300-$FLAVOUR-base:$VER /bin/sh -eu -c '
 mkdir -p /var/lock /var/run /tmp
 # The packages come from the feed over the network while the image is built, and one connection cut in the middle of
 # one package failed the whole image, and a release with it. update, upgrade and add are tried three times, ten
@@ -366,10 +372,19 @@ if [ -d /in/luci-plugin ]; then
     # the panel catalogs, named as LuCI names the language (base.zh-cn.lmo: mu300.zh-cn.lmo)
     for f in /in/catalogs/mu300.*.lmo; do cp "$f" $R/usr/lib/lua/luci/i18n/; done
     [ -s $R/www/luci-static/aurora/main.css ] || { echo "Aurora theme assets missing" >&2; exit 1; }
-    # the default theme is set on first boot (etc/uci-defaults/91-mu300-luci), after the themes pick their own
+    # the default theme is set on first boot (etc/uci-defaults/91-mu300-luci): Vantage when present, Aurora fallback
     grep -q "mediaurlbase=.*/luci-static/aurora" $R/etc/uci-defaults/91-mu300-luci || {
-        echo "Aurora theme is not the LuCI default" >&2; exit 1;
+        echo "Aurora fallback theme is missing in 91-mu300-luci" >&2; exit 1;
     }
+    grep -q "mediaurlbase=.*/luci-static/vantage" $R/etc/uci-defaults/91-mu300-luci || {
+        echo "Vantage default theme is missing in 91-mu300-luci" >&2; exit 1;
+    }
+    if [ "${MU300_VANTAGE:-1}" = 1 ]; then
+        sh /in/f50-add/tools/f50-add-vantage.sh "$R"
+    fi
+    if [ "${MU300_DAED:-1}" = 1 ]; then
+        sh /in/f50-add/tools/f50-add-daed.sh "$R"
+    fi
 fi
 # the languages LuCI offers (System > System > Language and Style lists English and these); the base catalogs register
 # their own, this covers one that did not
